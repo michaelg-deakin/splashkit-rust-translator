@@ -1,0 +1,10 @@
+<%#
+    Implement function prototypes and expose as C
+%>
+<%
+  @functions.each do |function|
+%>
+<%= lib_signature_for(function) %>;
+<%
+  end # end functions.each
+%>

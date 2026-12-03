@@ -1,0 +1,10 @@
+<%#
+  Implement Pascal functions (pas -> clib -> pas)
+%>
+<%
+  @functions.each do |function|
+%>
+<%= sk_signature_for(function) %>;
+<%
+  end # end functions.each
+%>

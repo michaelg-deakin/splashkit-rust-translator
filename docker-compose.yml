@@ -1,0 +1,11 @@
+---
+services:
+  headerdoc:
+    container_name: headerdoc
+    build: .
+    stdin_open: true
+    tty: true
+    entrypoint: /bin/bash /translator/translate_wrapper
+    volumes:
+      - ../../:/splashkit
+      - .:/translator

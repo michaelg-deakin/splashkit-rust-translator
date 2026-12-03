@@ -1,0 +1,63 @@
+<%#
+    Struct mappers must be made to and from the Lib and SK code.
+    Can't use a macro for this and cannot be a static cast so we must
+    generate the functions individually.
+ %>
+<%
+  @structs.each do |struct|
+%>
+<%#
+    Make mapper function for struct -> __sklib_struct
+%>
+__sklib_<%= struct[:name] %> <%= func_prefix %>__to_sklib_<%= struct[:name] %>(<%= struct[:name] %> v) {
+    __sklib_<%= struct[:name] %> __skreturn;
+<%#
+    For every field, convert using mapper functions for this field's type
+%>
+<%
+    struct[:fields].each do |field_name, field_data|
+      # If an array copy over each value in the array (1D array << {1,2}D array)
+      if field_data[:is_array]
+        array_size_as_one_dimensional(field_data).times do |i|
+%>
+    __skreturn.<%= field_name %>[<%= i %>] = <%= lib_mapper_fn_for field_data %>(v.<%= field_name %><%= array_mapper_index_for(field_data, i) %>);
+<%
+        end # end times
+      else # else, copy over using lib type and sk to lib type mapper
+%>
+    __skreturn.<%= field_name %> = <%= lib_mapper_fn_for field_data %>(v.<%= field_name %>);
+<%
+      end # end if
+    end # end fields.each
+%>
+    return __skreturn;
+}
+<%#
+    Make mapper function for __sklib_struct -> struct
+%>
+<%= struct[:name] %> <%= func_prefix %>__to_<%= struct[:name] %>(__sklib_<%= struct[:name] %> v) {
+    <%= struct[:name] %> __skreturn;
+<%#
+    For every field, convert using mapper functions for this field's type
+%>
+<%
+    struct[:fields].each do |field_name, field_data|
+      # If an array copy over each value in the array ({1,2}D array << 1D array)
+      if field_data[:is_array]
+        array_size_as_one_dimensional(field_data).times do |i|
+%>
+    __skreturn.<%= field_name %><%= array_mapper_index_for(field_data, i) %> = <%= sk_mapper_fn_for field_data %>(v.<%= field_name %>[<%= i %>]);
+<%
+        end # end times
+      else # else standard copy converted as SK type using SK type mapper)
+%>
+    __skreturn.<%= field_name %> = <%= sk_mapper_fn_for field_data %>(v.<%= field_name %>);
+<%
+      end # end if
+    end # end fields.each
+%>
+    return __skreturn;
+}
+<%
+  end # end structs.each
+%>
